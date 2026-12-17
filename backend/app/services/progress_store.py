@@ -1,26 +1,29 @@
 """
-In-memory analysis progress tracker (Phase 23)
-==============================================
-Tracks the live stage of a background analysis so the frontend can poll it.
+Analysis progress tracker — SQLite-backed (Render-safe)
+========================================================
+Previously used an in-memory dict, which broke on Render because progress
+written in the background worker thread was invisible to the polling request
+when Render routes it to a different process.
 
-This is intentionally simple (a thread-safe dict). For a single-process
-deployment it is sufficient; a multi-worker deployment would use Redis or the
-database instead.
+Now reads/writes the `analysis_progress` table so every process sees the
+same state.
 
-Stages (index -> label) mirror the frontend ProgressSteps:
-    0 uploaded / queued
-    1 extracting
-    2 segmenting clauses
-    3 finding phrases
-    4 mapping highlights
-    5 summarizing
-    6 complete
-   -1 error
+Stages mirror the frontend ProgressSteps:
+    0  queued / uploaded
+    1  extracting text
+    2  detecting clauses
+    3  finding important phrases
+    4  mapping highlights
+    5  generating summaries
+    6  complete
+   -1  error
 """
 from __future__ import annotations
 
-import threading
+import logging
 from typing import Dict, Optional
+
+logger = logging.getLogger("analyzer.progress_store")
 
 STAGE_LABELS = {
     0: "Queued",
@@ -33,28 +36,68 @@ STAGE_LABELS = {
     -1: "Error",
 }
 
-_lock = threading.Lock()
-_progress: Dict[str, Dict] = {}
-
 
 def set_stage(document_id: str, stage: int, message: str = "") -> None:
-    with _lock:
-        _progress[document_id] = {
-            "document_id": document_id,
-            "stage": stage,
-            "label": STAGE_LABELS.get(stage, ""),
-            "message": message,
-            "done": stage == 6,
-            "error": stage == -1,
-        }
+    """Upsert the progress row for document_id in the DB."""
+    try:
+        from app.models.database import SessionLocal
+        from app.models.db_models import AnalysisProgress
+        import datetime
+
+        with SessionLocal() as db:
+            row = db.query(AnalysisProgress).filter_by(
+                document_id=document_id
+            ).first()
+            now = datetime.datetime.now(datetime.timezone.utc)
+            if row is None:
+                row = AnalysisProgress(document_id=document_id)
+                db.add(row)
+            row.stage = stage
+            row.label = STAGE_LABELS.get(stage, "")
+            row.message = message
+            row.done = int(stage == 6)
+            row.error = int(stage == -1)
+            row.updated_at = now
+            db.commit()
+    except Exception as e:
+        logger.warning("progress_store.set_stage failed for %s: %s", document_id, e)
 
 
 def get_progress(document_id: str) -> Optional[Dict]:
-    with _lock:
-        p = _progress.get(document_id)
-        return dict(p) if p else None
+    """Return the latest progress dict for document_id, or None."""
+    try:
+        from app.models.database import SessionLocal
+        from app.models.db_models import AnalysisProgress
+
+        with SessionLocal() as db:
+            row = db.query(AnalysisProgress).filter_by(
+                document_id=document_id
+            ).first()
+            if row is None:
+                return None
+            return {
+                "document_id": row.document_id,
+                "stage": row.stage,
+                "label": row.label,
+                "message": row.message,
+                "done": bool(row.done),
+                "error": bool(row.error),
+            }
+    except Exception as e:
+        logger.warning("progress_store.get_progress failed for %s: %s", document_id, e)
+        return None
 
 
 def clear(document_id: str) -> None:
-    with _lock:
-        _progress.pop(document_id, None)
+    """Remove the progress row for document_id."""
+    try:
+        from app.models.database import SessionLocal
+        from app.models.db_models import AnalysisProgress
+
+        with SessionLocal() as db:
+            db.query(AnalysisProgress).filter_by(
+                document_id=document_id
+            ).delete()
+            db.commit()
+    except Exception as e:
+        logger.warning("progress_store.clear failed for %s: %s", document_id, e)
