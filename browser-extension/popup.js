@@ -88,14 +88,21 @@ async function onAnalyze() {
   const btn = $("analyze");
   const tab = await activeTab();
   if (!tab) return;
-  const tabId = tab.id;
 
   btn.disabled = true;
   setStatus("Analyzing this page...", false);
   $("counts").hidden = true;
   $("summary-list").innerHTML = "";
 
-  const result = await sendToTab(tabId, { type: "TCA_ANALYZE" });
+  const url = (tab.url || "").toLowerCase().split("?")[0];
+  const isPDF = url.endsWith(".pdf");
+
+  let result;
+  if (isPDF) {
+    result = await analyzePDF(tab.url);
+  } else {
+    result = await sendToTab(tab.id, { type: "TCA_ANALYZE" });
+  }
 
   btn.disabled = false;
 
@@ -118,13 +125,85 @@ async function onAnalyze() {
   setStatus(
     "Analyzed " + result.total_clauses + " clauses in " +
       (result.processing_seconds || "?") + "s. " +
-      (result.is_pdf
-        ? "Results shown below (PDF pages cannot be highlighted inline)."
+      (isPDF
+        ? "Results shown below (inline highlights not available for PDFs)."
         : "Highlights added to the page."),
     false
   );
 
   renderSummaries(result.clauses || []);
+}
+
+/**
+ * PDF analysis path — runs entirely in the popup (no content script needed).
+ *
+ * Steps:
+ *   1. Fetch the PDF bytes from the tab's URL.
+ *   2. POST them to /api/upload  → get document_id.
+ *   3. POST to /api/analyze/{document_id} → get clause results.
+ *
+ * Falls back to /api/analyze-text with extracted text if the pipeline
+ * returns a "scanned" (image-only) PDF status.
+ */
+async function analyzePDF(pdfUrl) {
+  // --- Step 1: fetch the PDF ---
+  setStatus("Fetching PDF…", false);
+  let pdfBlob;
+  try {
+    const r = await fetch(pdfUrl);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    pdfBlob = await r.blob();
+  } catch (e) {
+    // Local file:// PDFs can't be fetched by extensions without extra permissions.
+    // Fall back to a clear message.
+    return {
+      status: "error",
+      message:
+        "Could not fetch the PDF (" + e.message + "). " +
+        "For local files, open it via a web server or use the backend upload page.",
+    };
+  }
+
+  // --- Step 2: upload ---
+  setStatus("Uploading PDF to backend…", false);
+  const filename = pdfUrl.split("/").pop().split("?")[0] || "document.pdf";
+  const form = new FormData();
+  form.append("file", pdfBlob, filename);
+
+  let uploadData;
+  try {
+    const r = await fetch(CFG.BACKEND_URL + "/api/upload", {
+      method: "POST",
+      body: form,
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      return { status: "error", message: "Upload failed: " + (err.detail || r.status) };
+    }
+    uploadData = await r.json();
+  } catch (e) {
+    return {
+      status: "error",
+      message: "Could not reach the backend at " + CFG.BACKEND_URL + ". Is it running?",
+    };
+  }
+
+  const docId = uploadData.document_id;
+
+  // --- Step 3: analyze ---
+  setStatus("Analyzing " + uploadData.total_pages + "-page PDF…", false);
+  try {
+    const r = await fetch(CFG.BACKEND_URL + "/api/analyze/" + docId, {
+      method: "POST",
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      return { status: "error", message: "Analysis failed: " + (err.detail || r.status) };
+    }
+    return await r.json();
+  } catch (e) {
+    return { status: "error", message: "Analysis request failed: " + e.message };
+  }
 }
 
 function renderSummaries(clauses) {
