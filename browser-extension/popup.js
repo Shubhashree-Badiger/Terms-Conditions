@@ -62,14 +62,15 @@ async function detectPage() {
   // --- PDF detection: show a banner before the user even clicks Analyze ---
   const url = (tab.url || "").toLowerCase().split("?")[0];
   if (url.endsWith(".pdf")) {
+    const isLocal = url.startsWith("file://");
     const el = $("detect");
     el.innerHTML =
       '<span class="badge badge-pdf">' +
-      "⚠️ PDF page — inline highlights won't work. " +
-      'Use the <a href="' + CFG.BACKEND_URL + '" target="_blank">backend upload</a> ' +
-      "or click Analyze to see clause counts." +
+      "📄 PDF detected — " +
+      (isLocal
+        ? "local file. Inline highlights not available; clause counts will show below."
+        : "will be sent to backend for full analysis. Inline highlights not available.") +
       "</span>";
-    // Analysis can still work if Chrome exposes text; don't block the button.
     return;
   }
 
