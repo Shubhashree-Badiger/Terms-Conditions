@@ -191,20 +191,64 @@ async function analyzePDF(pdfUrl) {
 
   const docId = uploadData.document_id;
 
-  // --- Step 3: analyze ---
-  setStatus("Analyzing " + uploadData.total_pages + "-page PDF…", false);
-  let result;
+  // --- Step 3: analyze (async with polling so the popup stays responsive) ---
+  setStatus("Queuing analysis of " + uploadData.total_pages + "-page PDF…", false);
   try {
-    const r = await fetch(CFG.BACKEND_URL + "/api/analyze/" + docId, {
+    const startR = await fetch(CFG.BACKEND_URL + "/api/analyze-async/" + docId, {
       method: "POST",
     });
-    if (!r.ok) {
-      const err = await r.json().catch(() => ({}));
-      return { status: "error", message: "Analysis failed: " + (err.detail || r.status) };
+    if (!startR.ok) {
+      const err = await startR.json().catch(() => ({}));
+      return { status: "error", message: "Analysis failed: " + (err.detail || startR.status) };
     }
-    result = await r.json();
   } catch (e) {
     return { status: "error", message: "Analysis request failed: " + e.message };
+  }
+
+  // Poll progress until done (stage 6) or error (stage -1)
+  let result = null;
+  const POLL_INTERVAL = 1500; // ms
+  const MAX_POLLS = 120;      // 3 minutes max
+  for (let i = 0; i < MAX_POLLS; i++) {
+    await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+    try {
+      const progR = await fetch(
+        CFG.BACKEND_URL + "/api/documents/" + docId + "/progress"
+      );
+      if (!progR.ok) continue;
+      const prog = await progR.json();
+      setStatus(
+        "Analyzing PDF… stage " + prog.stage + "/6" +
+          (prog.label ? " — " + prog.label : ""),
+        false
+      );
+      if (prog.done || prog.stage === 6) {
+        // Fetch the full result
+        const resR = await fetch(
+          CFG.BACKEND_URL + "/api/documents/" + docId + "/results"
+        );
+        if (!resR.ok) {
+          return { status: "error", message: "Could not fetch analysis results." };
+        }
+        result = await resR.json();
+        break;
+      }
+      if (prog.error || prog.stage === -1) {
+        return {
+          status: "error",
+          message: "Analysis failed on the backend: " + (prog.label || "unknown error"),
+        };
+      }
+    } catch (e) {
+      // transient network hiccup — keep polling
+    }
+  }
+
+  if (!result) {
+    return {
+      status: "error",
+      message: "Analysis timed out. The PDF may be too large. Try the backend upload page.",
+    };
   }
 
   // --- Normalize PDF pipeline result to match text-pipeline shape ---

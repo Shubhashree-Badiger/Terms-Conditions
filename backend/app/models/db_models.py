@@ -86,3 +86,19 @@ class Phrase(Base):
     @locations.setter
     def locations(self, value):
         self.locations_json = json.dumps(value or [])
+
+
+class AnalysisProgress(Base):
+    """Persists live analysis progress so any worker process can read it."""
+    __tablename__ = "analysis_progress"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    document_id = Column(String(64), unique=True, index=True, nullable=False)
+    stage = Column(Integer, default=0)
+    label = Column(String(128), default="")
+    message = Column(Text, default="")
+    done = Column(Integer, default=0)   # 0/1 (SQLite has no bool)
+    error = Column(Integer, default=0)
+    updated_at = Column(DateTime,
+                        default=lambda: datetime.datetime.now(datetime.timezone.utc),
+                        onupdate=lambda: datetime.datetime.now(datetime.timezone.utc))
