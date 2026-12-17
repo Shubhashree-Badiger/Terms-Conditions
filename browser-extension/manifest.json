@@ -6,7 +6,8 @@
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": [
     "http://localhost:8090/*",
-    "http://127.0.0.1:8090/*"
+    "http://127.0.0.1:8090/*",
+    "<all_urls>"
   ],
   "action": {
     "default_title": "T&C Analyzer",
