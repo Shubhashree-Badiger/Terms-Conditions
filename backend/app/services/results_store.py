@@ -117,13 +117,69 @@ def save_result(result: Dict) -> str:
 def load_result(document_id: str) -> Optional[Dict]:
     """Load a previously saved result, or None if not present.
 
-    Enables the API to serve cached results without re-running NLP
-    (supports the 'do not rerun NLP unnecessarily' rule)."""
+    Tries the JSON file first (fastest). If the file is missing (Render wipes
+    the ephemeral filesystem on restart), falls back to rebuilding the result
+    from the SQLite database, which IS persistent on Render's paid disk or
+    survives within the same deploy on the free tier long enough to serve.
+    """
     path = result_json_path(document_id)
-    if not os.path.exists(path):
-        return None
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+
+    # --- fallback: rebuild from DB ---
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        from app.models.database import SessionLocal
+        from app.models.db_models import Document
+
+        with SessionLocal() as db:
+            doc = db.query(Document).filter_by(document_id=document_id).first()
+            if doc is None or doc.status != "analyzed":
+                return None
+
+            clauses_out = []
+            for c in doc.clauses:
+                phrases_out = []
+                for p in c.phrases:
+                    phrases_out.append({
+                        "text": p.phrase_text,
+                        "score": p.importance_score,
+                        "level": p.importance_level,
+                        "category": p.category,
+                        "constraint_type": None,
+                        "risk_type": p.risk_type,
+                        "risk_level": p.risk_level,
+                        "locations": p.locations,
+                    })
+                clauses_out.append({
+                    "clause_id": c.clause_id,
+                    "clause_number": c.clause_number,
+                    "page_start": c.page_start,
+                    "page_end": c.page_end,
+                    "clause_text": c.clause_text,
+                    "summary": c.summary,
+                    "important_phrases": phrases_out,
+                })
+
+            result = {
+                "document_id": doc.document_id,
+                "filename": doc.filename,
+                "total_pages": doc.total_pages,
+                "total_clauses": doc.total_clauses,
+                "status": "analyzed",
+                "processing_seconds": doc.processing_seconds,
+                "stats": {},
+                "annotated_pdf": _annotated_api_path(document_id),
+                "clauses": clauses_out,
+            }
+            # re-save the JSON so next call is fast
+            try:
+                save_result(result)
+            except Exception:
+                pass
+            return result
     except Exception:
         return None
