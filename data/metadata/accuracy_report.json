@@ -1,0 +1,79 @@
+{
+  "overall_accuracy_percent": 61.86,
+  "formula": "0.50*phrase_F1 + 0.30*ROUGE_L + 0.20*mapping_rate",
+  "phrase_detection": {
+    "precision": 0.6067,
+    "recall": 0.7826,
+    "f1": 0.6835,
+    "tp": 108,
+    "fp": 70,
+    "fn": 30
+  },
+  "summary_rouge": {
+    "rouge1": 0.2978,
+    "rouge2": 0.122,
+    "rougeL": 0.2574
+  },
+  "mapping": {
+    "success_rate_percent": 99.83,
+    "mapped": 603,
+    "total": 604
+  },
+  "documents_evaluated": [
+    "EDU_DOC_COC",
+    "EDU_DOC_EVAL",
+    "EDU_DOC_EXAM"
+  ],
+  "per_document": [
+    {
+      "document_id": "EDU_DOC_COC",
+      "phrase_prf": {
+        "precision": 0.66,
+        "recall": 0.825,
+        "f1": 0.7333,
+        "tp": 33,
+        "fp": 17,
+        "fn": 7
+      },
+      "mapping": {
+        "rate": 99.56
+      },
+      "rouge": null
+    },
+    {
+      "document_id": "EDU_DOC_EVAL",
+      "phrase_prf": {
+        "precision": 0.5806,
+        "recall": 0.7397,
+        "f1": 0.6506,
+        "tp": 54,
+        "fp": 39,
+        "fn": 19
+      },
+      "mapping": {
+        "rate": 100.0
+      },
+      "rouge": {
+        "rouge1": 0.2978,
+        "rouge2": 0.122,
+        "rougeL": 0.2574,
+        "pairs_evaluated": 15
+      }
+    },
+    {
+      "document_id": "EDU_DOC_EXAM",
+      "phrase_prf": {
+        "precision": 0.6,
+        "recall": 0.84,
+        "f1": 0.7,
+        "tp": 21,
+        "fp": 14,
+        "fn": 4
+      },
+      "mapping": {
+        "rate": 100.0
+      },
+      "rouge": null
+    }
+  ]
+}

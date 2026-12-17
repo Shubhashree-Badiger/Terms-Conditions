@@ -1,7 +1,8 @@
 // API client for the Education Policy & T&C Analyzer backend.
-// All calls go through /api which Vite proxies to the FastAPI server.
+// In production, VITE_API_URL is set to the Render backend URL.
+// In development, falls back to "/api" which Vite proxies to the local server.
 
-const BASE = "/api";
+const BASE = (import.meta.env.VITE_API_URL ?? "") + "/api";
 
 export async function health() {
   const r = await fetch(`${BASE}/health`);
