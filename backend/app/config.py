@@ -62,11 +62,13 @@ YAKE_DEDUP_LIM = 0.9
 SUMMARY_MAX_TOKENS = 48
 SUMMARY_MIN_TOKENS = 8
 
-# --- Phrase selection (tuned in Phase 17 against a real answer key) ------
-# min_score 0.30 + top_k 10 balances recall vs precision (F1 ~0.39 vs the
-# original 0.45/6 which gave F1 ~0.29 on the anti-ragging evaluation doc).
+# --- Phrase selection (tuned by scripts/tune_thresholds.py) --------------
+# Tuned against 3 human-labelled answer keys (anti-ragging, code-of-conduct,
+# exam policy) with semantic scoring on. Best-F1 region was min_score 0.25-0.30
+# with top_k 8. We pick 0.30/8: F1 ~0.68, Precision ~0.61, Recall ~0.77 - nearly
+# the same F1 as 0.25/8 but higher precision (cleaner, less noisy highlights).
 ANALYZE_MIN_SCORE = 0.30
-ANALYZE_TOP_PHRASES = 10
+ANALYZE_TOP_PHRASES = 8
 
 # --- Document id prefix --------------------------------------------------
 DOC_ID_PREFIX = "EDU_DOC_"

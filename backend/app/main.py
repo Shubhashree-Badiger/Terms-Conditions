@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import config
-from app.routes import upload, documents
+from app.routes import upload, documents, analyze_text
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -53,6 +53,7 @@ app.add_middleware(
 # Routers
 app.include_router(upload.router)
 app.include_router(documents.router)
+app.include_router(analyze_text.router)
 
 
 @app.get("/api/health")

@@ -40,8 +40,8 @@
     }
   },
   "phrase_selection": {
-    "_comment": "Tuned in Phase 17 against a real answer key (F1 0.29 -> 0.39).",
+    "_comment": "Tuned by scripts/tune_thresholds.py against 3 human answer keys (semantic on). Best-F1 region min_score 0.25-0.30 / top_k 8; chose 0.30/8 for higher precision at ~same F1 (F1 ~0.68, P ~0.61, R ~0.77).",
     "min_score": 0.30,
-    "top_phrases_per_clause": 10
+    "top_phrases_per_clause": 8
   }
 }

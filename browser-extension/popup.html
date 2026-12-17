@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>T&C Analyzer</title>
+  </head>
+  <body>
+    <header class="pop-header">
+      <h1>T&amp;C Analyzer</h1>
+      <span id="backend-dot" class="dot dot-unknown" title="backend status"></span>
+    </header>
+
+    <p class="pop-sub">
+      Real-time analysis of Terms &amp; Conditions and privacy policies on the
+      current page.
+    </p>
+
+    <div id="detect" class="detect"></div>
+
+    <div class="actions">
+      <button id="analyze" class="btn btn-primary">Analyze this page</button>
+      <button id="clear" class="btn btn-ghost">Clear highlights</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="counts" class="counts" hidden>
+      <div class="count count-risk"><b id="c-risk">0</b><span>Risky</span></div>
+      <div class="count count-comp"><b id="c-comp">0</b><span>Compulsory</span></div>
+      <div class="count count-imp"><b id="c-imp">0</b><span>Important</span></div>
+      <div class="count count-norm"><b id="c-norm">0</b><span>Normal</span></div>
+    </div>
+
+    <div id="summary-list" class="summary-list"></div>
+
+    <footer class="pop-footer">
+      Backend: <code id="backend-url"></code>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

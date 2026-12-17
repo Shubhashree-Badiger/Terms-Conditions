@@ -79,8 +79,8 @@ class AnalysisPipeline:
 
     def analyze_document(self, pdf_path: str, document_id: Optional[str] = None,
                          annotated_out: Optional[str] = None,
-                         min_score: float = 0.30,
-                         top_phrases_per_clause: int = 10,
+                         min_score: float = None,
+                         top_phrases_per_clause: int = None,
                          progress_cb=None) -> Dict:
         """Analyze a single PDF and return a structured result dict.
 
@@ -102,6 +102,20 @@ class AnalysisPipeline:
                     progress_cb(stage)
                 except Exception:
                     pass
+
+        # Resolve selection thresholds from config (tuned via
+        # scripts/tune_thresholds.py) when not explicitly passed.
+        if min_score is None or top_phrases_per_clause is None:
+            try:
+                from app import config as _cfg
+                cfg_min = getattr(_cfg, "ANALYZE_MIN_SCORE", 0.30)
+                cfg_top = getattr(_cfg, "ANALYZE_TOP_PHRASES", 8)
+            except Exception:
+                cfg_min, cfg_top = 0.30, 8
+            if min_score is None:
+                min_score = cfg_min
+            if top_phrases_per_clause is None:
+                top_phrases_per_clause = cfg_top
 
         t0 = time.time()
         file_name = os.path.basename(pdf_path)
@@ -182,7 +196,10 @@ class AnalysisPipeline:
         if annotated_out:
             _report(4)
             try:
-                generate_annotated_pdf(pdf_path, all_highlight_mappings, annotated_out)
+                generate_annotated_pdf(
+                    pdf_path, all_highlight_mappings, annotated_out,
+                    clause_results=clause_results,
+                )
                 annotated_path = annotated_out
             except Exception as e:
                 logger.error("Annotation failed: %s", e)

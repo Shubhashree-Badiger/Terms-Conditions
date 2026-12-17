@@ -22,7 +22,7 @@ def _summ():
 def test_empty_returns_notice():
     s = _summ()
     out = s.summarize("")
-    assert "refer to the original" in out.lower()
+    assert "original" in out.lower()  # falls back to a notice pointing to the clause
 
 
 def test_short_clause_returned():

@@ -152,13 +152,15 @@ def _clean_span(span: str) -> str:
     s = re.sub(r"\s+", " ", span).strip()
     s = s.strip(" ,;:.-")
     # If the regex window cut the last token mid-word (no trailing space/punct
-    # in the source), drop that partial trailing token.
+    # in the source), drop that partial trailing token - BUT never drop a token
+    # that carries a number or % (those are the most important facts).
     if s and not span.endswith((" ", ".", ",", ";", ":")) and " " in s:
         head, _, last = s.rpartition(" ")
-        # a very short trailing fragment is almost always a cut word
-        if len(last) <= 4 and last.lower() not in {"marks", "days", "%"}:
+        has_num = bool(re.search(r"[0-9%]", last))
+        if not has_num and len(last) <= 4 and last.lower() not in {"marks", "days"}:
             s = head
-    # remove a trailing dangling connective that leaves the phrase incomplete
+    # remove a trailing dangling connective that leaves the phrase incomplete,
+    # but keep it if the preceding content ends in a number (e.g. "70% and 80%").
     s = re.sub(r"\s+(?:is|are|be|to|of|the|a|an|and|or|for|in|on|than|that|"
                r"with|as|at|by|less|more|not|before|after|during)$", "",
                s, flags=re.IGNORECASE)

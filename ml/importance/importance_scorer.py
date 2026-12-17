@@ -283,12 +283,15 @@ class ImportanceScorer:
         # Score FLOOR for real constraints: a clause's boundary/consequence
         # (e.g. "less than 80%", "shall not be permitted to appear") must never
         # be filtered out below the highlight threshold, even if it is not
-        # semantically central on its own. This guarantees the limits and
-        # "what happens if" spans are always highlighted.
-        if s_constraint >= 0.85:
-            score = max(score, 0.62)
+        # semantically central on its own. The strongest constraints
+        # (consequences, thresholds, conditions, author emphasis) are the most
+        # decision-critical, so they are floored into the HIGH band.
+        if s_constraint >= 0.90:
+            score = max(score, 0.70)   # HIGH (>= _HIGH 0.66)
+        elif s_constraint >= 0.85:
+            score = max(score, 0.62)   # strong MEDIUM
         elif s_constraint >= 0.80:
-            score = max(score, 0.45)
+            score = max(score, 0.48)
 
         score = round(min(1.0, max(0.0, score)), 4)
 

@@ -22,7 +22,9 @@
       "terms": [
         "disciplinary action", "suspension", "expulsion", "misconduct",
         "debarred", "rustication", "warning", "show cause", "penalty",
-        "disciplinary committee"
+        "disciplinary committee", "expelled", "code of conduct", "decorum",
+        "dress code", "disrepute", "indiscipline", "detrimental",
+        "serious misconduct", "grievous injury", "cognizable offence"
       ]
     },
     "hostel": {
@@ -37,7 +39,18 @@
       "terms": [
         "eligibility", "examination", "debarred", "malpractice", "backlog",
         "re-examination", "supplementary", "internal assessment", "grade",
-        "hall ticket", "exam fee", "revaluation"
+        "hall ticket", "exam fee", "revaluation", "minor examination",
+        "major examination", "semester end examination", "mid-term examination",
+        "written examination"
+      ]
+    },
+    "evaluation": {
+      "weight": 1.3,
+      "terms": [
+        "weightage", "continuous evaluation", "continuous internal evaluation",
+        "evaluation scheme", "overall evaluation", "syllabus", "marks",
+        "maximum marks", "passing marks", "minimum marks", "credits",
+        "grade points", "sgpa", "cgpa", "assessment", "course handout"
       ]
     },
     "admission": {

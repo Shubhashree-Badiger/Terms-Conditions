@@ -1,65 +1,127 @@
 {
   "document_id": "EDU_DOC_EVAL",
+  "_note": "Human-verified answer key: the important phrases a reviewer would highlight per clause (anti-ragging regulations). Matching is case-insensitive and substring-tolerant.",
   "clauses": {
     "C001": [
+      "Regulation for Prevention and Control of Ragging",
       "Ragging"
     ],
     "C002": [
-      "ragging-free institution"
+      "ragging-free institution",
+      "completely banned",
+      "Ragging in all its forms"
     ],
     "C003": [
       "strict action",
       "criminal proceeding",
       "cancellation of admission",
       "found guilty of ragging",
-      "abetting ragging"
+      "abetting ragging",
+      "burden of proof",
+      "perpetrator"
+    ],
+    "C004": [
+      "amendments thereto"
     ],
     "C005": [
-      "Ragging"
+      "Regulation for Prevention and Control of Ragging",
+      "retrospective effect",
+      "prevention, elimination, and control",
+      "menace of Ragging"
     ],
     "C006": [
-      "following acts",
-      "without intent to derive",
-      "student/s over any fresher"
+      "what constitutes ragging",
+      "intent to derive sadistic pleasure",
+      "power, authority, or superiority"
     ],
     "C007": [
-      "effect of teasing",
-      "a fresher"
+      "teasing",
+      "handling with rudeness",
+      "fresher"
     ],
     "C008": [
-      "undisciplined activities",
-      "cause annoyance"
+      "rowdy or undisciplined activities",
+      "annoyance, hardship, or psychological harm",
+      "fear or apprehension"
     ],
     "C009": [
-      "to perform something",
-      "generating a sense of shame"
+      "sense of shame or embarrassment",
+      "adversely affect the physique or psyche"
     ],
     "C010": [
-      "distrubs",
-      "regular academic"
+      "prevents, disrupts, or disturbs",
+      "regular academic activity"
     ],
     "C011": [
-      "exploiting",
-      "services",
-      "one's own academic tasks"
+      "exploiting the services",
+      "completing one's own academic tasks"
     ],
     "C012": [
-      "financial extortion"
+      "financial extortion",
+      "forceful financial burden"
     ],
     "C013": [
       "physical abuse",
+      "sexual abuse",
+      "homosexual assaults",
+      "causing bodily harm",
       "danger to health"
     ],
     "C014": [
-      "any act",
-      "discomfiture meted"
+      "abuse by spoken words",
+      "public insults",
+      "sadistic/vicarious pleasure",
+      "discomfiture"
     ],
     "C015": [
       "mental health",
       "self-confidence"
     ],
     "C016": [
-      "physical or mental abuse"
+      "physical or mental abuse",
+      "bullying or exclusion",
+      "colour, race, religion, caste"
+    ],
+    "C017": [
+      "definitions",
+      "UGC Regulations",
+      "Curbing the Menace of Ragging"
+    ],
+    "C018": [
+      "Anti-Ragging Committee",
+      "jurisdiction over all the Campuses"
+    ],
+    "C019": [
+      "Anti-Ragging Squad",
+      "every Campus"
+    ],
+    "C020": [
+      "Campus",
+      "established within India",
+      "non-academic locations"
+    ],
+    "C021": [
+      "Enquiry Committee",
+      "Anti-Ragging Squad",
+      "Anti-Ragging Committee"
+    ],
+    "C022": [
+      "Director of Student Affairs"
+    ],
+    "C023": [
+      "FIR Case",
+      "file information with the local Police Station",
+      "cognizable offences",
+      "Criminal Procedure Code"
+    ],
+    "C024": [
+      "Fresher",
+      "first year of his/her study"
+    ],
+    "C025": [
+      "Grievous Injury",
+      "Indian Penal Code",
+      "Section 320"
     ]
   }
 }

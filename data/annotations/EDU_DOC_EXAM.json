@@ -1,0 +1,45 @@
+{
+  "document_id": "EDU_DOC_EXAM",
+  "_note": "Human-verified answer key for IIT Jodhpur examination policy circular. Only substantive rule clauses are labelled; header/distribution-list lines are intentionally omitted.",
+  "clauses": {
+    "C003": [
+      "one Minor and one Major examination",
+      "evaluation in all Academic Programs",
+      "evaluation scheme approved by the Senate"
+    ],
+    "C004": [
+      "Minor Examination",
+      "midpoint of the Semester",
+      "prompt feedback",
+      "written examination for 2 hours"
+    ],
+    "C005": [
+      "Major Examination",
+      "end of the Semester",
+      "entire syllabus"
+    ],
+    "C006": [
+      "Major examination",
+      "weightage not less than 40%",
+      "duration of the major examination will be 3 hours"
+    ],
+    "C007": [
+      "Academic Year 2024-25",
+      "decentralized",
+      "examination calendar, venue details"
+    ],
+    "C008": [
+      "weightage of Minor examination",
+      "continuous evaluation"
+    ],
+    "C009": [
+      "course evaluation scheme",
+      "at least two days before",
+      "First Course Handout"
+    ],
+    "C010": [
+      "supersedes the earlier policy",
+      "evaluation in totality"
+    ]
+  }
+}

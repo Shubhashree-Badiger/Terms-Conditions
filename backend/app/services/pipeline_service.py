@@ -25,6 +25,7 @@ if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
 _pipeline = None
+_text_pipeline = None
 
 
 def get_pipeline():
@@ -38,6 +39,25 @@ def get_pipeline():
         _pipeline = AnalysisPipeline(use_semantic=True, use_t5=False)
         logger.info("AnalysisPipeline initialized.")
     return _pipeline
+
+
+def get_text_pipeline():
+    """Return the shared TextAnalysisPipeline for real-time browser analysis.
+
+    Reuses the SAME loaded models as the PDF pipeline (phrase extractor,
+    scorer, summarizer) so nothing is loaded twice.
+    """
+    global _text_pipeline
+    if _text_pipeline is None:
+        from ml.text_pipeline import TextAnalysisPipeline
+        pdf_pipeline = get_pipeline()
+        _text_pipeline = TextAnalysisPipeline(
+            scorer=pdf_pipeline.scorer,
+            summarizer=pdf_pipeline.summarizer,
+            phrase_extractor=pdf_pipeline.phrase_extractor,
+        )
+        logger.info("TextAnalysisPipeline initialized (shared models).")
+    return _text_pipeline
 
 
 def find_uploaded_pdf(document_id: str) -> Optional[str]:

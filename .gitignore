@@ -1,5 +1,43 @@
-# Virtual environment only - too large (1.4GB) and fully reproducible
-# from requirements.txt with: pip install -r backend/requirements.txt
+# ── Virtual environments ─────────────────────────────────────────────────
 venv/
 .venv/
 env/
+
+# ── Python cache ─────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ── pytest / coverage ────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Database (auto-generated at runtime) ─────────────────────────────────
+backend/analyzer.db
+
+# ── Uploaded PDFs (user data, not source code) ───────────────────────────
+backend/uploads/
+# keep the folder itself
+!backend/uploads/.gitkeep
+
+# ── Generated annotated PDFs (output artifacts) ──────────────────────────
+outputs/annotated_pdfs/
+# keep the folder itself
+!outputs/annotated_pdfs/.gitkeep
+
+# ── Generated output JSONs (runtime results) ─────────────────────────────
+backend/outputs/EDU_DOC_*.json
+
+# ── Temp / scratch files ─────────────────────────────────────────────────
+_d.txt
+_insp_out.txt
+*.log
+
+# ── OS / editor ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
