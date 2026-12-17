@@ -142,8 +142,8 @@ async function onAnalyze() {
  *   2. POST them to /api/upload  → get document_id.
  *   3. POST to /api/analyze/{document_id} → get clause results.
  *
- * Falls back to /api/analyze-text with extracted text if the pipeline
- * returns a "scanned" (image-only) PDF status.
+ * Normalizes the PDF pipeline's clause format to match the text pipeline's
+ * shape (adds per-clause `category` and top-level `category_counts`).
  */
 async function analyzePDF(pdfUrl) {
   // --- Step 1: fetch the PDF ---
@@ -192,6 +192,7 @@ async function analyzePDF(pdfUrl) {
 
   // --- Step 3: analyze ---
   setStatus("Analyzing " + uploadData.total_pages + "-page PDF…", false);
+  let result;
   try {
     const r = await fetch(CFG.BACKEND_URL + "/api/analyze/" + docId, {
       method: "POST",
@@ -200,10 +201,38 @@ async function analyzePDF(pdfUrl) {
       const err = await r.json().catch(() => ({}));
       return { status: "error", message: "Analysis failed: " + (err.detail || r.status) };
     }
-    return await r.json();
+    result = await r.json();
   } catch (e) {
     return { status: "error", message: "Analysis request failed: " + e.message };
   }
+
+  // --- Normalize PDF pipeline result to match text-pipeline shape ---
+  // The PDF pipeline puts risk info in important_phrases[].risk_level;
+  // the popup expects clause.category and top-level category_counts.
+  if (result.status === "analyzed" && !result.category_counts) {
+    const counts = { Risky: 0, Compulsory: 0, Important: 0, Normal: 0 };
+    (result.clauses || []).forEach((c) => {
+      if (!c.category) {
+        // Derive category from the highest-risk phrase in the clause
+        const phrases = c.important_phrases || [];
+        const hasHigh = phrases.some((p) => p.risk_level === "HIGH" || p.level === "HIGH");
+        const hasMed  = phrases.some((p) => p.risk_level === "MEDIUM" || p.level === "MEDIUM");
+        const hasCons = phrases.some((p) =>
+          (p.constraint_type || "").toLowerCase().includes("compulsory") ||
+          (p.constraint_type || "").toLowerCase().includes("mandatory") ||
+          (p.category || "").toLowerCase().includes("compulsory")
+        );
+        if (hasHigh)       c.category = "Risky";
+        else if (hasCons)  c.category = "Compulsory";
+        else if (hasMed)   c.category = "Important";
+        else               c.category = "Normal";
+      }
+      counts[c.category] = (counts[c.category] || 0) + 1;
+    });
+    result.category_counts = counts;
+  }
+
+  return result;
 }
 
 function renderSummaries(clauses) {
